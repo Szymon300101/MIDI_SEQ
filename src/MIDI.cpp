@@ -4,6 +4,9 @@
 #include <Arduino.h>
 #include <usbh_midi.h>
 #include <usbhub.h>
+#include "./Helpers/List.cpp"
+
+#define SPEC_TRESHOLD 47
 
 enum MIDI_command
 {
@@ -15,20 +18,19 @@ enum MIDI_command
 
 class MIDI
 {
-USBH_MIDI usb_midi;
-USB Usb;
+    USB usb;
+    USBH_MIDI usb_midi;
 
 public:
-    uint8_t notes[10];
-    uint8_t notes_len=0;
-    uint8_t special[5];
-    uint8_t special_len=0;
+    List notes;
+    List special;
+    bool pedal;
 
-    MIDI() : usb_midi(&Usb){}
+    MIDI() : usb(), usb_midi(&usb){}
 
     void begin()
     {
-        if (Usb.Init() == -1) {
+        if (usb.Init() == -1) {
             Serial.println("USB error. Halted.");
             while (1);
         }
@@ -36,7 +38,7 @@ public:
 
     void read()
     {
-        Usb.Task();
+        usb.Task();
 
         if ( usb_midi ) {
             MIDI_poll();
@@ -44,51 +46,28 @@ public:
     }
 
 private:
-    void add_note(uint8_t note)
-    {
-        if(notes_len < 10)
-        {
-            notes[notes_len++] = note;
-        }
-    }
-
-    void remove_note(uint8_t note)
-    {
-        bool found = false;
-        for (uint8_t i = 0; i < notes_len; i++)
-        {
-            if(found == false && notes[i] == note)
-            {
-                found = true;
-                notes_len--;
-            }
-            if(found == true)
-            {
-                notes[i] = notes[i+1];
-            }
-        }
-        
-    }
 
     void MIDI_poll()
     {
-        Serial.println("poll");
         uint8_t buffer[ 3 ];
+        pedal = false;
         if(usb_midi.RecvData(buffer) > 0)
         {
-            Serial.println(buffer[0]);
-            //digitalWrite(5, led_on);
-            //led_on=!led_on;
             switch (buffer[0])
             {
                 case MIDI_command::note:
+                //Serial.println(buffer[1]);
                     if(buffer[2] > 0)
                     {
-                        add_note(buffer[1]);
+                        addPressed(buffer[1]);
                     }else
                     {
-                        remove_note(buffer[1]);
+                        removePressed(buffer[1]);
                     }
+                    break;
+
+                case MIDI_command::pedal:
+                    pedal = true;
                     break;
                 
                 default:
@@ -96,6 +75,28 @@ private:
             }
         }
         
+    }
+
+    void addPressed(uint8_t keyNum)
+    {
+        if(keyNum > SPEC_TRESHOLD)
+        {
+            notes.add(keyNum);
+        }else
+        {
+            special.add(keyNum);
+        }
+    }
+
+    void removePressed(uint8_t keyNum)
+    {
+        if(keyNum > SPEC_TRESHOLD)
+        {
+            notes.remove(keyNum);
+        }else
+        {
+            special.remove(keyNum);
+        }
     }
 };
 
