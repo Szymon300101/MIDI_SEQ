@@ -6,11 +6,12 @@
 #include <usbhub.h>
 #include "./Helpers/List.cpp"
 
-#define SPEC_TRESHOLD 47
+#define SPEC_TRESHOLD 35
 
 enum MIDI_command
 {
     note = 144,
+    note_released = 128,
     pedal = 177,
     bend = 224
 };
@@ -33,6 +34,8 @@ public:
         if (usb.Init() == -1) {
             Serial.println("USB error. Halted.");
             while (1);
+        }else{
+            Serial.println("USB Initialized.");
         }
     }
 
@@ -53,10 +56,14 @@ private:
         pedal = false;
         if(usb_midi.RecvData(buffer) > 0)
         {
+            Serial.print(buffer[0]);
+            Serial.print("\t");
+            Serial.print(buffer[1]);
+            Serial.print("\t");
+            Serial.println(buffer[2]);
             switch (buffer[0])
             {
                 case MIDI_command::note:
-                //Serial.println(buffer[1]);
                     if(buffer[2] > 0)
                     {
                         addPressed(buffer[1]);
@@ -64,6 +71,10 @@ private:
                     {
                         removePressed(buffer[1]);
                     }
+                    break;
+
+                case MIDI_command::note_released:
+                        removePressed(buffer[1]);
                     break;
 
                 case MIDI_command::pedal:

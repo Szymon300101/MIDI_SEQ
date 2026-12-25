@@ -11,7 +11,7 @@
 
 #define NOTE_VOLTAGE 0.0833333333 //1 nuta -> 1V/12
 #define DAC_RESOLUTION 4096 //2^12
-#define DAC_OFFSET 48 //nuta midi odpowiadająca 0V
+#define DAC_OFFSET 36 //nuta midi odpowiadająca 0V
 
 class OUT
 {

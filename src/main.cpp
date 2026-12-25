@@ -49,54 +49,55 @@ void loop()
   midi.read();
 
   led.set_seq(&seq);
-  led.set_pedal(midi.pedal);
+  led.set_playing(&midi.notes);
+  // led.set_pedal(midi.pedal);
   led.show();
 
-  // if(midi.notes.len>0)
-  // {
-  //   output.play_note(midi.notes.data[midi.notes.len-1]);
-  // }else
-  // {
-  //   output.clear_note();
-  // }
   if(midi.notes.len>0)
   {
-    seq.buffer(midi.notes.data[midi.notes.len-1]);
+    output.play_note(midi.notes.data[midi.notes.len-1]);
+  }else
+  {
+    output.clear_note();
   }
+  // if(midi.notes.len>0)
+  // {
+  //   seq.buffer(midi.notes.data[midi.notes.len-1]);
+  // }
 
   delay(2);
 
-  if(is_on_phase)
-  {
-    if(last_step-loop_start+(1000.0/tempo*on_off_ratio) < loop_time)
-    {
-      if (midi.pedal)
-      {
-        seq.step();
-      }
+  // if(is_on_phase)
+  // {
+  //   if(last_step-loop_start+(1000.0/tempo*on_off_ratio) < loop_time)
+  //   {
+  //     if (midi.pedal)
+  //     {
+  //       seq.step();
+  //     }
 
-      if(seq.buffered_note != 0)
-      {
-        output.play_note(seq.buffered_note);
-      }else
-      {
-        output.play_note(seq.play());
-      }
+  //     if(seq.buffered_note != 0)
+  //     {
+  //       output.play_note(seq.buffered_note);
+  //     }else
+  //     {
+  //       output.play_note(seq.play());
+  //     }
 
-      seq.buffered_note = 0;
-      is_on_phase = false;
-      last_step = millis();
-    }
-  }else
-  {
-    if(last_step-loop_start+(1000.0/tempo*(1-on_off_ratio)) < loop_time)
-    {
-      output.clear_note();
+  //     seq.buffered_note = 0;
+  //     is_on_phase = false;
+  //     last_step = millis();
+  //   }
+  // }else
+  // {
+  //   if(last_step-loop_start+(1000.0/tempo*(1-on_off_ratio)) < loop_time)
+  //   {
+  //     output.clear_note();
 
-      is_on_phase = true;
-      last_step = millis();
-    }
-  }
+  //     is_on_phase = true;
+  //     last_step = millis();
+  //   }
+  // }
 
 }
 
